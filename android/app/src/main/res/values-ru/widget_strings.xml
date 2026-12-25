@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Names in the widget picker. What the widgets show comes from the app,
-     in the app's own language (widget_bridge.dart). -->
+<!-- Names in the widget picker, and the words of its previews. What the
+     widgets show comes from the app, in the app's own language
+     (widget_bridge.dart). -->
 <resources>
     <string name="widget_speed_name">Скорость</string>
     <string name="widget_speed_desc">Последний результат и тест в одно касание.</string>
     <string name="widget_dash_name">Скорость и трафик</string>
     <string name="widget_dash_desc">Последний результат и трафик за сегодня и за месяц.</string>
+    <string name="widget_traffic_name">Трафик</string>
+    <string name="widget_traffic_desc">Сколько данных вы израсходовали за час, день и месяц.</string>
+    <string name="widget_apps_name">Приложения сегодня</string>
+    <string name="widget_apps_desc">Какие приложения израсходовали больше всего трафика сегодня.</string>
+    <string name="widget_network_name">Сеть</string>
+    <string name="widget_network_desc">Сколько устройств в вашей сети и кто появился недавно.</string>
+    <!-- The notification channel of a test or scan a widget started. -->
+    <string name="tasks_channel">Тесты с виджетов</string>
+    <!-- Sample words for the previews in the widget picker. -->
+    <string name="preview_download">Загрузка</string>
+    <string name="preview_start">Начать тест</string>
+    <string name="preview_today">Сегодня</string>
+    <string name="preview_month">За месяц</string>
+    <string name="preview_forecast">Прогноз</string>
+    <string name="preview_hour">За час</string>
+    <string name="preview_online">устройств в сети</string>
+    <string name="preview_new">Новое: iPhone</string>
+    <string name="preview_scan">Сканировать</string>
+    <string name="preview_system">Система Android</string>
 </resources>

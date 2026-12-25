@@ -356,6 +356,7 @@ class AppStrings {
     required this.widgetNewDevice,
     required this.widgetNetworkEmpty,
     required this.widgetNetworkDesc,
+    required this.widgetScan,
     required this.gamingTitle,
     required this.gamingIntro,
     required this.gamingWebNote,
@@ -858,6 +859,9 @@ class AppStrings {
   final String widgetNewDevice;
   final String widgetNetworkEmpty;
   final String widgetNetworkDesc;
+
+  /// The Network widget's button that scans again (Android).
+  final String widgetScan;
   final String gamingTitle;
   final String gamingIntro;
   final String gamingWebNote;
@@ -1355,6 +1359,7 @@ const _en = AppStrings(
   widgetNewDevice: 'New: {0}',
   widgetNetworkEmpty: 'Nova scans your network every half hour',
   widgetNetworkDesc: "How many devices are on your network, and who's new.",
+  widgetScan: 'Scan',
   gamingTitle: 'Gaming check',
   gamingIntro: "Ping, jitter and loss to the data centres online games run in. Game servers don't answer pings themselves; these sit right next to them.",
   gamingWebNote: 'In the browser the times are approximate.',
@@ -1789,6 +1794,7 @@ const _az = AppStrings(
   widgetNewDevice: 'Yeni: {0}',
   widgetNetworkEmpty: 'Nova şəbəkənizi hər yarım saatdan bir yoxlayır',
   widgetNetworkDesc: 'Şəbəkənizdə neçə cihaz var və kim yenidir.',
+  widgetScan: 'Skan et',
   gamingTitle: 'Oyun yoxlaması',
   gamingIntro: 'Onlayn oyunların işlədiyi data mərkəzlərinə ping, jitter və itki. Oyun serverləri pingə cavab vermir; bunlar onların yanındadır.',
   gamingWebNote: 'Brauzerdə vaxtlar təqribidir.',
@@ -2223,6 +2229,7 @@ const _ru = AppStrings(
   widgetNewDevice: 'Новое: {0}',
   widgetNetworkEmpty: 'Nova проверяет сеть каждые полчаса',
   widgetNetworkDesc: 'Сколько устройств в вашей сети и кто появился недавно.',
+  widgetScan: 'Сканировать',
   gamingTitle: 'Проверка для игр',
   gamingIntro: 'Пинг, джиттер и потери до дата-центров, где работают онлайн-игры. Сами игровые серверы не отвечают на пинг; эти находятся рядом с ними.',
   gamingWebNote: 'В браузере время приблизительное.',
@@ -2651,6 +2658,7 @@ const _de = AppStrings(
   widgetNewDevice: 'Neu: {0}',
   widgetNetworkEmpty: 'Nova prüft dein Netzwerk jede halbe Stunde',
   widgetNetworkDesc: 'Wie viele Geräte in deinem Netzwerk sind und wer neu ist.',
+  widgetScan: 'Scannen',
   gamingTitle: 'Gaming-Check',
   gamingIntro: 'Ping, Jitter und Verlust zu den Rechenzentren, in denen Online-Spiele laufen. Spielserver selbst antworten nicht auf Pings; diese stehen direkt daneben.',
   gamingWebNote: 'Im Browser sind die Zeiten ungefähr.',
@@ -3079,6 +3087,7 @@ const _hu = AppStrings(
   widgetNewDevice: 'Új: {0}',
   widgetNetworkEmpty: 'A Nova félóránként átnézi a hálózatot',
   widgetNetworkDesc: 'Hány eszköz van a hálózatodon, és ki az új.',
+  widgetScan: 'Keresés',
   gamingTitle: 'Játékteszt',
   gamingIntro: 'Ping, jitter és csomagvesztés azokig az adatközpontokig, ahol az online játékok futnak. A játékszerverek maguk nem válaszolnak a pingre; ezek közvetlenül mellettük vannak.',
   gamingWebNote: 'A böngészőben az idők hozzávetőlegesek.',

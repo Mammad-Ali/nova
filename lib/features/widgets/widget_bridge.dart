@@ -12,6 +12,7 @@ import '../../core/utils/byte_format.dart';
 import '../services_ping/presentation/service_ping_provider.dart';
 import '../speedtest/data/datasources/ip_info.dart';
 import '../speedtest/domain/entities/speed_grade.dart';
+import '../speedtest/domain/entities/speedtest_models.dart';
 import '../speedtest/presentation/providers/speedtest_history_provider.dart';
 import '../speedtest/presentation/providers/speedtest_provider.dart';
 import '../speedtest/presentation/widgets/result_summary.dart';
@@ -23,27 +24,47 @@ import '../traffic_monitor/domain/entities/app_traffic.dart';
 import '../traffic_monitor/presentation/providers/app_usage_tracker.dart';
 import '../traffic_monitor/presentation/providers/usage_stats_provider.dart';
 
+/// What [widgetBridgeProvider] offers once it runs.
+class WidgetBridge {
+  WidgetBridge(this._send);
+
+  final Future<void> Function() _send;
+
+  /// Hands the widgets a snapshot right away — when a test or scan a
+  /// widget started has ended, so the widget shows the result before the
+  /// work in the background stops (widget_links.dart).
+  Future<void> flush() => _send();
+}
+
 /// Keeps the widgets up to date — the Mac's (macos/NovaWidgets) and the
 /// Android home screen's (NovaWidgets.kt). They can't ask the
 /// app anything, so the app hands them a snapshot: written when a test
 /// starts and finishes, when the latency to services is measured, when the
 /// language changes, and every half hour for the traffic totals. Each write redraws
 /// the widgets, and macOS limits how often that may happen, so nothing is
-/// sent twice.
-final widgetBridgeProvider = Provider<void>((ref) {
+/// sent twice. Android has no such limit: there the widgets also follow a
+/// test as it runs.
+///
+/// Null on platforms without widgets.
+final widgetBridgeProvider = Provider<WidgetBridge?>((ref) {
   // The Mac widgets (NovaWidgets.swift) and Android's (NovaWidgets.kt) read
   // the same snapshot.
   if (kIsWeb ||
       (defaultTargetPlatform != TargetPlatform.macOS && defaultTargetPlatform != TargetPlatform.android)) {
-    return;
+    return null;
   }
+  final android = defaultTargetPlatform == TargetPlatform.android;
 
   const channel = MethodChannel('net_pulse/widgets');
   Timer? pending;
   String? sent;
+  // When the last test failed, for a moment's "Test failed" on the widget.
+  DateTime? failedAt;
 
   Future<void> send() async {
-    final json = jsonEncode(widgetSnapshot(ref));
+    pending?.cancel();
+    pending = null;
+    final json = jsonEncode(widgetSnapshot(ref, failedAt: failedAt, live: android));
     if (json == sent) return;
     try {
       await channel.invokeMethod<bool>('update', json);
@@ -63,6 +84,20 @@ final widgetBridgeProvider = Provider<void>((ref) {
   ref.listen(speedTestHistoryProvider, (_, _) => schedule());
   // "Testing…" on the widgets while a test runs — often one they started.
   ref.listen(speedTestControllerProvider.select((s) => s.isRunning), (_, _) => schedule());
+  ref.listen(speedTestControllerProvider.select((s) => s.phase), (_, phase) {
+    if (phase == TestPhase.error) failedAt = DateTime.now();
+    if (phase == TestPhase.ping) failedAt = null; // a new test
+  });
+  if (android) {
+    // The test as it runs, at most once a second.
+    ref.listen(
+      speedTestControllerProvider.select((s) => (s.phase, s.displayMbps.round(), s.pingMs?.round())),
+      (_, _) {
+        if (pending?.isActive ?? false) return;
+        pending = Timer(const Duration(seconds: 1), send);
+      },
+    );
+  }
   ref.listen(servicePingProvider, (_, next) {
     if (!next.running) schedule();
   });
@@ -78,18 +113,21 @@ final widgetBridgeProvider = Provider<void>((ref) {
     periodic.cancel();
   });
   schedule();
+  return WidgetBridge(send);
 });
 
 /// What the widgets show, in the shape NovaWidgets.swift decodes. Times go
 /// as milliseconds, traffic as the text the app itself shows, and every
-/// label in the app's language.
+/// label in the app's language. [live] adds the running test's progress,
+/// for Android.
 @visibleForTesting
-Map<String, Object?> widgetSnapshot(Ref ref) {
+Map<String, Object?> widgetSnapshot(Ref ref, {DateTime? failedAt, bool live = false}) {
   final t = ref.read(stringsProvider);
   final history = ref.read(speedTestHistoryProvider);
   final usage = ref.read(usageStatsProvider);
   final pings = ref.read(servicePingProvider).results;
   final isp = ref.read(ipInfoProvider).asData?.value.isp;
+  final test = ref.read(speedTestControllerProvider);
   final last = history.isEmpty ? null : history.last;
   String bytes(int value) => formatBytes(value).toString();
 
@@ -131,7 +169,16 @@ Map<String, Object?> widgetSnapshot(Ref ref) {
       for (final ping in pings) {'name': ping.target.name, 'ms': ping.rttMs},
     ],
     'provider': isp,
-    'running': ref.read(speedTestControllerProvider).isRunning,
+    'running': test.isRunning,
+    if (live && test.isRunning)
+      'live': {
+        'phase': test.phase.name,
+        'mbps': test.displayMbps,
+        'ping': test.pingMs,
+        'down': test.downloadMbps,
+        'up': test.uploadMbps,
+      },
+    if (failedAt != null) 'failedAt': failedAt.millisecondsSinceEpoch,
     'apps': _apps(ref),
     'network': _network(ref, t),
     'labels': widgetLabels(t),
@@ -183,11 +230,13 @@ String widgetIconFile(String key) {
 Map<String, Object?>? _network(Ref ref, AppStrings t) {
   final summary = ref.read(networkWatchProvider);
   if (summary == null) return null;
+  // New means first seen in the last day — a saved summary can be older.
   final newest = summary.newest;
+  final fresh = newest != null && newest.isNew(DateTime.now()) ? newest : null;
   return {
     'online': summary.online,
     't': summary.at.millisecondsSinceEpoch,
-    if (newest != null) 'newest': knownDeviceTitle(newest, t),
+    if (fresh != null) 'newest': knownDeviceTitle(fresh, t),
   };
 }
 
@@ -200,7 +249,8 @@ String knownDeviceTitle(KnownDevice device, AppStrings t) {
   return device.vendor == null ? kind : '${device.vendor} · $kind';
 }
 
-/// The widgets' words, keyed the way NovaWidgets.swift asks for them.
+/// The widgets' words, keyed the way NovaWidgets.swift and NovaWidgets.kt
+/// ask for them.
 Map<String, String> widgetLabels(AppStrings t) => {
       'download': t.download,
       'upload': t.upload,
@@ -238,4 +288,14 @@ Map<String, String> widgetLabels(AppStrings t) => {
       'networkEmpty': t.widgetNetworkEmpty,
       'networkName': t.widgetNetwork,
       'networkDesc': t.widgetNetworkDesc,
+      // Android's widgets only.
+      'testFailed': t.errorGeneric,
+      'scan': t.widgetScan,
+      'scanning': t.lanScanning,
+      'appsAccess': t.appsAccess,
+      'appsAllow': t.appsAllow,
+      'appsNone': t.appsNone,
+      'appsSystem': t.appsSystemAndroid,
+      'appsRemoved': t.appsRemoved,
+      'appsHotspot': t.appsHotspot,
     };

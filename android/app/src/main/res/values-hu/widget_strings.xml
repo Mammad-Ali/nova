@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Names in the widget picker. What the widgets show comes from the app,
-     in the app's own language (widget_bridge.dart). -->
+<!-- Names in the widget picker, and the words of its previews. What the
+     widgets show comes from the app, in the app's own language
+     (widget_bridge.dart). -->
 <resources>
     <string name="widget_speed_name">Sebesség</string>
     <string name="widget_speed_desc">A legutóbbi eredményed, és egy teszt egy érintéssel.</string>
     <string name="widget_dash_name">Sebesség és forgalom</string>
     <string name="widget_dash_desc">A legutóbbi eredményed, a mai és a havi forgalom.</string>
+    <string name="widget_traffic_name">Adatforgalom</string>
+    <string name="widget_traffic_desc">Mennyi adatot használtál ebben az órában, ma és ebben a hónapban.</string>
+    <string name="widget_apps_name">Appok ma</string>
+    <string name="widget_apps_desc">Mely appok forgalmaztak ma a legtöbbet.</string>
+    <string name="widget_network_name">Hálózat</string>
+    <string name="widget_network_desc">Hány eszköz van a hálózatodon, és ki az új.</string>
+    <!-- The notification channel of a test or scan a widget started. -->
+    <string name="tasks_channel">Tesztek a widgetekről</string>
+    <!-- Sample words for the previews in the widget picker. -->
+    <string name="preview_download">Letöltés</string>
+    <string name="preview_start">Teszt indítása</string>
+    <string name="preview_today">Ma</string>
+    <string name="preview_month">Ebben a hónapban</string>
+    <string name="preview_forecast">Előrejelzés</string>
+    <string name="preview_hour">Az elmúlt órában</string>
+    <string name="preview_online">eszköz a hálózaton</string>
+    <string name="preview_new">Új: iPhone</string>
+    <string name="preview_scan">Keresés</string>
+    <string name="preview_system">Android-rendszer</string>
 </resources>

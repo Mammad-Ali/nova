@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Names in the widget picker. What the widgets show comes from the app,
-     in the app's own language (widget_bridge.dart). -->
+<!-- Names in the widget picker, and the words of its previews. What the
+     widgets show comes from the app, in the app's own language
+     (widget_bridge.dart). -->
 <resources>
     <string name="widget_speed_name">Sürət</string>
     <string name="widget_speed_desc">Son nəticəniz və bir toxunuşla test.</string>
     <string name="widget_dash_name">Sürət və trafik</string>
     <string name="widget_dash_desc">Son nəticəniz, bu günün və bu ayın trafiki.</string>
+    <string name="widget_traffic_name">Trafik</string>
+    <string name="widget_traffic_desc">Bu saat, bu gün və bu ay nə qədər data istifadə etdiniz.</string>
+    <string name="widget_apps_name">Bu gün tətbiqlər</string>
+    <string name="widget_apps_desc">Bu gün ən çox trafik işlədən tətbiqlər.</string>
+    <string name="widget_network_name">Şəbəkə</string>
+    <string name="widget_network_desc">Şəbəkənizdə neçə cihaz var və kim yenidir.</string>
+    <!-- The notification channel of a test or scan a widget started. -->
+    <string name="tasks_channel">Vidcetlərdən testlər</string>
+    <!-- Sample words for the previews in the widget picker. -->
+    <string name="preview_download">Yükləmə</string>
+    <string name="preview_start">Testə başla</string>
+    <string name="preview_today">Bu gün</string>
+    <string name="preview_month">Bu ay</string>
+    <string name="preview_forecast">Proqnoz</string>
+    <string name="preview_hour">Son saat</string>
+    <string name="preview_online">cihaz şəbəkədə</string>
+    <string name="preview_new">Yeni: iPhone</string>
+    <string name="preview_scan">Skan et</string>
+    <string name="preview_system">Android sistemi</string>
 </resources>

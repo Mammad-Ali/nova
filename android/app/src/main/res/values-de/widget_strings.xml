@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Names in the widget picker. What the widgets show comes from the app,
-     in the app's own language (widget_bridge.dart). -->
+<!-- Names in the widget picker, and the words of its previews. What the
+     widgets show comes from the app, in the app's own language
+     (widget_bridge.dart). -->
 <resources>
     <string name="widget_speed_name">Geschwindigkeit</string>
     <string name="widget_speed_desc">Dein letztes Ergebnis und ein Test mit einem Tipp.</string>
     <string name="widget_dash_name">Geschwindigkeit und Verbrauch</string>
     <string name="widget_dash_desc">Dein letztes Ergebnis und der Verbrauch heute und diesen Monat.</string>
+    <string name="widget_traffic_name">Datenverkehr</string>
+    <string name="widget_traffic_desc">Wie viele Daten du in dieser Stunde, heute und diesen Monat verbraucht hast.</string>
+    <string name="widget_apps_name">Apps heute</string>
+    <string name="widget_apps_desc">Welche Apps heute die meisten Daten verbraucht haben.</string>
+    <string name="widget_network_name">Netzwerk</string>
+    <string name="widget_network_desc">Wie viele Geräte in deinem Netzwerk sind und wer neu ist.</string>
+    <!-- The notification channel of a test or scan a widget started. -->
+    <string name="tasks_channel">Tests aus den Widgets</string>
+    <!-- Sample words for the previews in the widget picker. -->
+    <string name="preview_download">Download</string>
+    <string name="preview_start">Test starten</string>
+    <string name="preview_today">Heute</string>
+    <string name="preview_month">Diesen Monat</string>
+    <string name="preview_forecast">Prognose</string>
+    <string name="preview_hour">Letzte Stunde</string>
+    <string name="preview_online">Geräte online</string>
+    <string name="preview_new">Neu: iPhone</string>
+    <string name="preview_scan">Scannen</string>
+    <string name="preview_system">Android-System</string>
 </resources>

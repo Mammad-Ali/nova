@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/app_activity.dart';
 import '../../data/repositories/daily_usage_repository_impl.dart';
 import '../../data/repositories/usage_stats_repository_impl.dart';
 import '../../domain/entities/usage_stats.dart';
@@ -14,9 +17,14 @@ final usageStatsProvider =
 /// per-second deltas from [trafficStreamProvider]. The baseline already
 /// accumulated today is loaded from disk and flushed back periodically.
 ///
-/// Caveat: counting only happens while the app is running; there is no
-/// system-wide background accounting.
+/// Caveat: on the desktop, counting only happens while the app is running.
+///
+/// Android counts in the background as well (TrafficBook.kt): there the
+/// totals come from it, the same ones the home-screen widgets show — every
+/// few seconds while Nova is on screen, every minute otherwise.
 class UsageStatsNotifier extends Notifier<UsageStats> {
+  static const _native = MethodChannel('net_pulse/traffic');
+
   late final UsageStatsRepository _repo =
       ref.read(usageStatsRepositoryProvider);
   late final DailyUsageRepository _dailyRepo =
@@ -33,12 +41,28 @@ class UsageStatsNotifier extends Notifier<UsageStats> {
   int _hourDelta = 0;
 
   Timer? _flushTimer;
+  Timer? _pollTimer;
+  Future<void>? _seeded;
 
   @override
   UsageStats build() {
     final now = DateTime.now();
     _dayKey = _dayKeyOf(now);
     _hourKey = _hourKeyOf(now);
+
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      _seeded = _seedNative();
+      ref.listen(uiActiveProvider, (_, active) {
+        _pollTimer?.cancel();
+        _pollTimer = Timer.periodic(
+          active ? const Duration(seconds: 5) : const Duration(minutes: 1),
+          (_) => _pollNative(),
+        );
+        _pollNative();
+      }, fireImmediately: true);
+      ref.onDispose(() => _pollTimer?.cancel());
+      return UsageStats(dayKey: _dayKey, dayBytes: 0, hourKey: _hourKey, hourBytes: 0);
+    }
 
     ref.listen(trafficStreamProvider, (_, next) {
       next.whenOrNull(data: (snap) => _add(snap.rxPerSec + snap.txPerSec));
@@ -113,6 +137,47 @@ class UsageStatsNotifier extends Notifier<UsageStats> {
   void _persist() {
     _repo.save(state);
     _dailyRepo.save(_byDay);
+  }
+
+  /// Hands Android what this app counted itself before its background
+  /// count existed, so nothing is lost. Android takes it only once.
+  Future<void> _seedNative() async {
+    try {
+      final saved = await _repo.load();
+      final byDay = await _dailyRepo.load();
+      if (saved.dayKey.isNotEmpty && saved.dayBytes > (byDay[saved.dayKey] ?? 0)) {
+        byDay[saved.dayKey] = saved.dayBytes;
+      }
+      await _native.invokeMethod<bool>('seed', {
+        'days': byDay,
+        'hourKey': saved.hourKey,
+        'hour': saved.hourBytes,
+      });
+    } catch (_) {
+      // Counting goes on without the old totals.
+    }
+  }
+
+  Future<void> _pollNative() async {
+    await _seeded;
+    try {
+      final raw = await _native.invokeMapMethod<String, Object?>('usage');
+      if (raw == null || !ref.mounted) return;
+      final days = raw['days'];
+      state = UsageStats(
+        dayKey: raw['dayKey'] as String? ?? _dayKey,
+        dayBytes: (raw['today'] as num?)?.toInt() ?? 0,
+        hourKey: raw['hourKey'] as String? ?? _hourKey,
+        hourBytes: (raw['hour'] as num?)?.toInt() ?? 0,
+        byDay: Map.unmodifiable({
+          if (days is Map)
+            for (final MapEntry(:key, :value) in days.entries)
+              if (key is String && value is num) key: value.toInt(),
+        }),
+      );
+    } catch (_) {
+      // Tried again on the next tick.
+    }
   }
 
   String _dayKeyOf(DateTime t) =>

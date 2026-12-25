@@ -14,6 +14,16 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions"/>
+    <!-- A widget's "Start test" and "Scan" run in the background, with a
+         small notification while they do (NovaTasks.kt). Android 13 and
+         later show it only if the user allows Nova's notifications; the
+         test runs either way. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- The widgets' quarter-hourly refresh carries on after a restart of
+         the phone (NovaJob.kt). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <application
         android:label="Nova"
@@ -64,6 +74,50 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_dash_info" />
         </receiver>
+        <receiver
+            android:name=".TrafficWidget"
+            android:exported="false"
+            android:label="@string/widget_traffic_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_traffic_info" />
+        </receiver>
+        <receiver
+            android:name=".AppsWidget"
+            android:exported="false"
+            android:label="@string/widget_apps_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_apps_info" />
+        </receiver>
+        <receiver
+            android:name=".NetworkWidget"
+            android:exported="false"
+            android:label="@string/widget_network_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_network_info" />
+        </receiver>
+        <!-- A widget's test or scan, done by Nova's Dart code without the
+             window (NovaTasks.kt). -->
+        <service
+            android:name=".NovaTasks"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- The widgets' quarter-hourly refresh (NovaJob.kt). -->
+        <service
+            android:name=".NovaJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -79,6 +133,14 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Traffic per app (AppTraffic.kt): Android 11 and later name only
+             the apps Nova may see. Every app with an icon on the home screen
+             can be named this way; without it they'd all count as "Android
+             system". -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
         </intent>
     </queries>
 </manifest>
