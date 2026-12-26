@@ -88,7 +88,7 @@ things that actually decide how the connection **feels**:
 | | |
 |---|---|
 | **Live throughput** | System-wide Rx/Tx, sampled once per second |
-| **Usage totals** | Hour, day and month, with a projection for the end of the month |
+| **Usage totals** | Hour, day and month, with a projection for the end of the month. Android counts even while Nova is closed |
 | **Connection stability** | A rolling latency chart with packet loss and outage detection |
 | **Wi-Fi context** | Signal strength and link rate, so "slow" can be traced to the router |
 | **Apps using the network** | Which apps took how much, with their real icons — now, today or over 7 days; a daily limit per app with a warning. Mac: Nova counts while it runs; Android: the system's statistics (needs Usage access) |
@@ -103,7 +103,10 @@ things that actually decide how the connection **feels**:
   *Dashboard*, *Traffic*, *Apps today* (small and medium, with the apps' icons) and
   *Network* (devices online, and who's new). One click runs a test in the background —
   the widget shows "Testing…" and then the result — or opens a call check or "Find the cause"
-- **Android home-screen widgets**: *Speed*, and *Speed and traffic*, with a Start test button
+- **Android home-screen widgets**: *Speed*, *Speed and traffic*, *Traffic*, *Apps today*
+  (with the apps' icons) and *Network* (devices online, who's new, and a Scan button).
+  They stay current while Nova is closed, refreshing every 15 minutes, and *Start test*
+  runs the test right on the widget — live, without opening Nova
 - **Updates**: the apps check for a new release. On the Mac, *Update now* (or
   *Nova → Check for Updates…*) installs it in place and restarts Nova; on Windows
   and Android the button downloads the installer
@@ -189,7 +192,7 @@ lib/
 │  ├─ call_check/        20-second call readiness check
 │  ├─ diagnose/          "Find the cause": Wi-Fi, router, DNS, provider
 │  ├─ updates/           new-release banner and opt-in update emails
-│  ├─ widgets/           data and click handling for the Mac widgets
+│  ├─ widgets/           data and click handling for the Mac and Android widgets
 │  ├─ more/              More tab and site footer: Learn, About, Help pages
 │  ├─ alerts/            threshold notifications
 │  └─ settings/
@@ -286,6 +289,21 @@ developer team. A click opens a `nova://`
 link (`test`, `call`, `cause`, `open`) that the app turns into the action.
 *Start test* is an App Intent instead: it opens `nova://test?quiet=1` without
 activating Nova, so the test runs in the background.
+
+### Android widgets
+
+The widgets are `AppWidgetProvider`s drawn with `RemoteViews`
+(`NovaWidgets.kt` in `android/app/src/main/kotlin`). Test results, the network
+summary and the words come from the app — the same snapshot the Mac widgets
+get. The traffic they read themselves: `TrafficBook.kt` asks Android's
+`NetworkStatsManager` when Nova has Usage access and otherwise keeps a book of
+the system counters. A `JobScheduler` job (`NovaJob.kt`) adds to it and redraws
+the widgets every 15 minutes, and the Monitor tab reads the same totals, so
+the two always agree. *Start test* and *Scan* start a short foreground service
+(`NovaTasks.kt`) that runs Nova's Dart code without a window, on the one
+Flutter engine the window also uses (`NovaEngine.kt`), and hands it
+`nova://test?quiet=1&bg=1` or `nova://scan?bg=1`; Dart reports back when the
+work is done, and the service stops.
 
 ### In-app updates on the Mac
 

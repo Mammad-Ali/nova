@@ -1,19 +1,22 @@
-## What's new in 1.7
+## What's new in 1.8
 
-- **A 3D starfield.** The sky behind Nova gets depth: stars fly toward you in
-  perspective, faster as the speed climbs and streaking past at warp, and the
-  sky leans after the mouse — or your finger on a phone. On the Mac, Windows,
-  Android and the website; *Settings → Animations* turns it off.
-- **Livelier tabs.** The white pill glides to the tab you pick, switching tabs
-  turns the page slightly in 3D, and cards rise into view as you scroll.
-- **Keyboard shortcuts on the Mac and Windows.** ⌘/Ctrl + 1, 2, 3 for the tabs,
-  ⌘/Ctrl + R to start or stop a test, ⌘/Ctrl + , for Settings — they work with
-  Russian and Azerbaijani layouts too. Hover a tab to see its shortcut.
-- **Android's back button** returns to the speed test before leaving Nova.
-- **A bigger website.** The site now has the Speed, Monitor and More tabs. Its
-  Monitor shows live connection stability, your connection as the browser
-  sees it (type, estimated speed and latency) with your provider, and your
-  tests on a chart.
+- **Android widgets that stay current.** Nova now counts traffic even while
+  it is closed, and the widgets refresh on their own every 15 minutes — the
+  numbers on the home screen and in the Monitor tab are the same. A
+  "Testing…" that never finished clears itself, a failed test says so, and
+  the last test shows the time it ran.
+- **A speed test right on the widget.** *Start test* runs in the background
+  without opening Nova: the widget follows the test live — ping, download,
+  upload — and then shows the result. Android shows a small "Nova"
+  notification while it runs.
+- **Three new Android widgets.** *Traffic* — today, this month, the month's
+  forecast and the past hour. *Apps today* — the apps that used the most data
+  today, with their real icons (needs Usage access). *Network* — how many
+  devices are on your Wi-Fi, who's new, and a *Scan* button.
+- **Widgets that fit.** Every widget shows sample numbers in the widget list,
+  and a small one hides its extras instead of cutting them off.
+- **The network is remembered.** The last scan's summary survives a restart,
+  so the Network widget — on the Mac and on Android — has it straight away.
 
 ## Use it in the browser — nothing to install
 
